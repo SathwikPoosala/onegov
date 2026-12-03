@@ -6,12 +6,13 @@ OneGov is a Django academic demonstration of a unified public-services portal. I
 
 - Python and Django
 - Django templates, HTML, CSS, JavaScript
-- SQLite
+- PostgreSQL on Render (SQLite for local development)
 - Django authentication and admin
 
 ## Run locally
 
-From the project directory:
+The ignored `.env` file contains development defaults. Leave `DATABASE_URL`
+empty to use SQLite. Run the following from the project directory:
 
 ```powershell
 python -m venv .venv
@@ -33,7 +34,31 @@ Open [http://127.0.0.1:8000](http://127.0.0.1:8000).
 
 Use the Django admin at `/admin/` after creating a superuser with `python manage.py createsuperuser`. Department staff can only review applications belonging to departments assigned to them in the Django admin.
 
-For deployments, set a private `DJANGO_SECRET_KEY`, set `DJANGO_DEBUG=0`, and configure `DJANGO_ALLOWED_HOSTS` as a comma-separated host list. The built-in fallback key is only for local development.
+## Deploy to Render
+
+The root `render.yaml` defines a Django web service and PostgreSQL database.
+Push this repository to GitHub, create a new **Blueprint** in Render, and
+select the repository. Render provisions the services, installs dependencies,
+collects static files, and runs migrations when the web service starts.
+
+The Blueprint generates `DJANGO_SECRET_KEY` and wires `DATABASE_URL` to the
+database's private connection URL. The app reads Render's assigned hostname
+automatically. For a custom domain, add it to `DJANGO_ALLOWED_HOSTS` and add
+`https://your-domain.example` to `DJANGO_CSRF_TRUSTED_ORIGINS` in the Render
+service environment. The local `.env` file is ignored by Git and is not used
+for Render deployments; never place production credentials in it or commit it.
+
+The Blueprint uses paid, persistent Render plans so the database does not
+expire. Review the selected plans and pricing before creating the Blueprint.
+After deploying, create an admin account from the Render Shell:
+
+```sh
+python manage.py createsuperuser
+```
+
+Do not run `seed_demo` in production: it creates accounts with published demo
+passwords. For production verification, run `python manage.py check --deploy`
+with the Render service's environment variables.
 
 ## Features
 
