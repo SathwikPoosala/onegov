@@ -1,0 +1,45 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eaf8e7">
+  <title>{% block title %}OneGov — Services, made simple{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+<header class="site-header">
+  <div class="container nav-wrap">
+    <a class="brand" href="{% url 'home' %}"><span class="brand-mark"><i class="fa-solid fa-landmark"></i></span><span>onegov<span class="brand-dot">.</span><small>PUBLIC SERVICES, CONNECTED</small></span></a>
+    <button class="menu-toggle" aria-label="Toggle menu" onclick="document.querySelector('.nav-links').classList.toggle('open')"><i class="fa-solid fa-bars"></i></button>
+    <nav class="nav-links">
+      <a href="{% url 'home' %}">Home</a><a href="{% url 'services' %}">Services</a><a href="{% url 'about' %}">About</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}">My dashboard</a>
+        {% if user.is_staff %}<a href="{% url 'staff_dashboard' %}">Department desk</a>{% endif %}
+        <a href="{% url 'notifications' %}" aria-label="Notifications"><i class="fa-regular fa-bell"></i></a>
+        <form class="nav-logout" method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="button button-outline button-small">Sign out</button></form>
+      {% else %}
+        <a class="nav-login" href="{% url 'login' %}">Log in</a><a class="button button-small" href="{% url 'register' %}">Create account <i class="fa-solid fa-arrow-right"></i></a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+{% if messages %}<div class="container message-stack">{% for message in messages %}<div class="message message-{{ message.tags }}"><i class="fa-solid fa-circle-info"></i>{{ message }}</div>{% endfor %}</div>{% endif %}
+<main>{% block content %}{% endblock %}</main>
+<footer class="footer">
+  <div class="container footer-grid">
+    <div><a class="brand footer-brand" href="{% url 'home' %}"><span class="brand-mark"><i class="fa-solid fa-landmark"></i></span><span>onegov<span class="brand-dot">.</span><small>PUBLIC SERVICES, CONNECTED</small></span></a><p>One platform. Connected services.<br>Simplified governance.</p></div>
+    <div><h4>Explore</h4><a href="{% url 'services' %}">All services</a><a href="{% url 'about' %}">How it works</a><a href="{% url 'register' %}">Create an account</a></div>
+    <div><h4>Support</h4><a href="mailto:hello@onegov.demo">hello@onegov.demo</a><span>Mon–Fri, 9:00 AM–5:00 PM</span><span>Academic demonstration portal</span></div>
+  </div>
+  <div class="container footer-bottom"><span>© {% now "Y" %} OneGov Demonstration. Fictional services for academic use.</span><span><i class="fa-solid fa-shield-halved"></i> Your information stays protected</span></div>
+</footer>
+</body>
+</html>
